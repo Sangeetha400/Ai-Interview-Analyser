@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-locale="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Interview Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f3f0ea;
+      --bg-deep: #e8e3da;
+      --card: #fffcf7;
+      --ink: #1c1917;
+      --muted: #57534e;
+      --line: #dcd4c8;
+      --accent: #c45c26;
+      --accent-soft: rgba(196, 92, 38, 0.12);
+      --good: #2d6a4f;
+      --danger: #9b2335;
+      --shadow: 0 1px 3px rgba(28, 25, 23, 0.06), 0 8px 24px rgba(28, 25, 23, 0.06);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 120% 80% at 100% -20%, rgba(196, 92, 38, 0.08), transparent 50%),
+        radial-gradient(ellipse 90% 60% at -10% 60%, rgba(45, 106, 79, 0.06), transparent 45%),
+        var(--bg);
+    }
+
+    .app-shell {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 1.5rem 1.15rem 3rem;
+      position: relative;
+    }
+
+    /* 右上角语言滑动分段 */
+    .locale-bar {
+      position: fixed;
+      top: max(0.75rem, env(safe-area-inset-top, 0px));
+      right: max(0.75rem, env(safe-area-inset-right, 0px));
+      z-index: 100;
+    }
+    .locale-bar .locale-track {
+      position: relative;
+      display: flex;
+      width: 7.25rem;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--bg-deep);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+    .locale-bar .locale-thumb {
+      position: absolute;
+      left: 3px;
+      top: 3px;
+      bottom: 3px;
+      width: calc(50% - 3px);
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      box-shadow: 0 1px 4px rgba(28, 25, 23, 0.08);
+      transition: transform 0.22s ease;
+      pointer-events: none;
+    }
+    .locale-bar .locale-track[data-locale="en"] .locale-thumb {
+      transform: translateX(100%);
+    }
+    .locale-bar .locale-opt {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      margin: 0;
+      padding: 0.38rem 0.35rem;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--muted);
+      background: transparent;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color 0.15s;
+    }
+    .locale-bar .locale-opt:hover {
+      color: var(--ink);
+    }
+    .locale-bar .locale-opt[aria-pressed="true"] {
+      color: var(--accent);
+    }
+    .locale-bar .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .hero {
+      margin-bottom: 1.75rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .hero h1 {
+      font-family: "Literata", Georgia, serif;
+      font-weight: 600;
+      font-size: 1.65rem;
+      letter-spacing: -0.02em;
+      margin: 0 0 0.4rem;
+      color: var(--ink);
+    }
+    .hero .tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+      max-width: 36em;
+    }
+
+    .steps {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin: 1.25rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .steps li {
+      font-size: 0.75rem;
+      color: var(--muted);
+      padding: 0.35rem 0.65rem;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+    }
+    .steps li strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1.15rem 1.2rem 1.25rem;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow);
+    }
+    .card-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin: 0 0 0.65rem;
+    }
+    .field { margin-bottom: 0.85rem; }
+    .field:last-child { margin-bottom: 0; }
+    .field > label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 0.35rem;
+    }
+    .field .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    textarea, input[type="text"] {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.92rem;
+      padding: 0.65rem 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      color: var(--ink);
+      resize: vertical;
+      min-height: 88px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    textarea:focus, input[type="text"]:focus {
+      outline: none;
+      border-color: rgba(196, 92, 38, 0.45);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .resume-dropzone {
+      position: relative;
+      margin-top: 0.35rem;
+      min-height: 7.25rem;
+      border: 2px dashed var(--line);
+      border-radius: var(--radius-sm);
+      background: linear-gradient(180deg, rgba(255, 252, 247, 0.65), var(--bg-deep));
+      padding: 1.15rem 1rem 1rem;
+      text-align: center;
+      transition:
+        border-color 0.22s ease,
+        background 0.22s ease,
+        box-shadow 0.22s ease,
+        transform 0.18s ease;
+    }
+    .resume-dropzone:hover {
+      border-color: rgba(196, 92, 38, 0.42);
+      background: linear-gradient(180deg, var(--card), rgba(232, 227, 218, 0.85));
+      box-shadow: 0 4px 18px rgba(28, 25, 23, 0.06);
+    }
+    .resume-dropzone.is-dragover {
+      border-color: var(--accent);
+      border-style: solid;
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 3px var(--accent-soft), 0 8px 28px rgba(196, 92, 38, 0.12);
+      transform: scale(1.008);
+    }
+    .resume-file-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .resume-drop-surface {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      margin: 0;
+      min-height: 5.5rem;
+      cursor: pointer;
+      border-radius: calc(var(--radius-sm) - 2px);
+      transition: opacity 0.15s ease;
+    }
+    .resume-dropzone-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+      pointer-events: none;
+    }
+    .resume-drop-icon {
+      color: var(--muted);
+      margin-bottom: 0.15rem;
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+    .resume-dropzone:hover .resume-drop-icon {
+      color: var(--accent);
+      transform: translateY(-2px);
+    }
+    .resume-dropzone.is-dragover .resume-drop-icon {
+      color: var(--accent);
+      transform: translateY(-3px) scale(1.05);
+    }
+    .resume-drop-lead {
+      display: block;
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+    .resume-drop-sub {
+      display: block;
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.4;
+      max-width: 18rem;
+    }
+    .resume-file-name {
+      display: block;
+      margin: 0.4rem 0 0;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--good);
+      word-break: break-all;
+      max-width: 100%;
+    }
+    .resume-file-name.is-error {
+      color: var(--danger);
+      font-weight: 500;
+    }
+
+    .toggle {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle input {
+      width: 1.05rem;
+      height: 1.05rem;
+      accent-color: var(--good);
+    }
+    .toggle span { font-size: 0.9rem; color: var(--ink); }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      margin-top: 0.25rem;
+    }
+    button {
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 0.55rem 1rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+    }
+    button:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    button.primary {
+      background: var(--ink);
+      color: #fafaf9;
+      border-color: var(--ink);
+    }
+    button.primary:hover:not(:disabled) {
+      background: #292524;
+      border-color: #292524;
+      color: #fff;
+    }
+    button.ghost {
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .session-pill {
+      font-size: 0.78rem;
+      font-family: ui-monospace, monospace;
+      color: var(--muted);
+      word-break: break-all;
+      padding: 0.35rem 0.55rem;
+      background: var(--bg-deep);
+      border-radius: var(--radius-sm);
+      border: 1px dashed var(--line);
+    }
+    .session-pill:empty { display: none; }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--line), transparent);
+      margin: 1.25rem 0;
+      border: 0;
+    }
+
+    .question-body {
+      font-family: "Literata", Georgia, serif;
+      font-size: 1.02rem;
+      line-height: 1.65;
+      color: var(--ink);
+      min-height: 2.5rem;
+      white-space: pre-wrap;
+    }
+    .question-body.is-empty {
+      color: var(--muted);
+      font-style: italic;
+      font-family: "DM Sans", sans-serif;
+      font-size: 0.92rem;
+    }
+    .question-body.is-followup {
+      border-left: 3px solid var(--accent);
+      padding-left: 0.85rem;
+      margin-left: -0.15rem;
+    }
+
+    .state-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.75rem;
+      margin-bottom: 0.65rem;
+    }
+    .state-chip {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-family: ui-monospace, monospace;
+      padding: 0.3rem 0.6rem;
+      border-radius: 6px;
+      background: var(--bg-deep);
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+    .app-shell[data-state*="REPORT"] .state-chip,
+    .app-shell[data-state*="DONE"] .state-chip {
+      background: rgba(45, 106, 79, 0.12);
+      border-color: rgba(45, 106, 79, 0.25);
+      color: var(--good);
+    }
+    .app-shell[data-state*="ABORT"] .state-chip {
+      background: rgba(155, 35, 53, 0.1);
+      border-color: rgba(155, 35, 53, 0.25);
+      color: var(--danger);
+    }
+
+    .notice {
+      font-size: 0.86rem;
+      color: var(--muted);
+      background: #faf6ef;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.85rem;
+      margin: 0.75rem 0 0;
+      line-height: 1.5;
+    }
+    .notice strong { color: var(--ink); }
+    .notice code {
+      font-size: 0.82em;
+      padding: 0.1em 0.35em;
+      background: var(--bg-deep);
+      border-radius: 4px;
+    }
+
+    #submitStatus {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--good);
+      margin: 0.5rem 0 0;
+      min-height: 1.35em;
+      transition: opacity 0.25s ease, color 0.25s ease;
+    }
+    #submitStatus.status-busy {
+      color: var(--accent);
+      animation: statusPulse 1.35s ease-in-out infinite;
+    }
+    #submitStatus.status-report {
+      color: var(--good);
+      animation: none;
+    }
+    @keyframes statusPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.72; }
+    }
+
+    #lastError {
+      color: var(--danger);
+      font-size: 0.88rem;
+      margin: 0.5rem 0 0;
+      padding: 0.5rem 0.65rem;
+      background: rgba(155, 35, 53, 0.06);
+      border-radius: var(--radius-sm);
+      border-left: 3px solid var(--danger);
+    }
+    #lastError:empty { display: none; }
+
+    details.log-details {
+      margin-top: 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: #faf8f5;
+      overflow: hidden;
+    }
+    details.log-details summary {
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 0.55rem 0.75rem;
+      list-style: none;
+      user-select: none;
+    }
+    details.log-details summary::-webkit-details-marker { display: none; }
+    details.log-details summary::before {
+      content: "▸";
+      display: inline-block;
+      margin-right: 0.4rem;
+      transition: transform 0.15s;
+      color: var(--accent);
+    }
+    details.log-details[open] summary::before { transform: rotate(90deg); }
+
+    #log {
+      max-height: 220px;
+      overflow: auto;
+      padding: 0.5rem 0.75rem 0.75rem;
+      font-family: ui-monospace, monospace;
+      font-size: 0.72rem;
+      line-height: 1.45;
+      color: var(--muted);
+      white-space: pre-wrap;
+      word-break: break-word;
+      border-top: 1px solid var(--line);
+    }
+    #log > div { margin-bottom: 0.25rem; }
+    #log .err { color: var(--danger); }
+
+    .report-actions {
+      margin-bottom: 0.65rem;
+    }
+    .report-actions a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--good);
+      text-decoration: none;
+      padding: 0.5rem 0.85rem;
+      border: 1px solid rgba(45, 106, 79, 0.35);
+      border-radius: var(--radius-sm);
+      background: rgba(45, 106, 79, 0.06);
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .report-actions a:hover {
+      background: rgba(45, 106, 79, 0.12);
+      border-color: var(--good);
+    }
+    .report-actions a[href="#"] { display: none; }
+
+    #report {
+      font-family: ui-monospace, monospace;
+      font-size: 0.68rem;
+      line-height: 1.4;
+      max-height: 200px;
+      overflow: auto;
+      margin: 0;
+      padding: 0.75rem;
+      background: #f0ebe3;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      color: var(--muted);
+    }
+
+    .voice-row {
+      margin-top: 0.5rem;
+      margin-bottom: 0.65rem;
+      align-items: center;
+    }
+    .voice-row .hint {
+      margin: 0;
+      flex: 1;
+      min-width: 6rem;
+      font-size: 0.82rem;
+    }
+    .candidate-entry {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.7rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: #faf8f5;
+      padding: 0.7rem 0.75rem;
+    }
+    .candidate-entry .title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin: 0 0 0.2rem;
+    }
+    .candidate-entry .desc {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .candidate-list {
+      max-height: 240px;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 0.5rem;
+      background: #faf8f5;
+    }
+    .candidate-list .candidate-row {
+      width: 100%;
+      text-align: left;
+      margin-bottom: 0.4rem;
+      padding: 0.55rem 0.65rem;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--ink);
+    }
+    .candidate-list .candidate-row:last-child { margin-bottom: 0; }
+    .candidate-list .candidate-row.active {
+      border-color: var(--accent);
+      background: rgba(196, 92, 38, 0.08);
+    }
+    .candidate-row .name { font-weight: 700; font-size: 0.9rem; }
+    .candidate-row .meta { font-size: 0.78rem; color: var(--muted); margin-top: 0.2rem; }
+    .candidate-detail, .coach-output {
+      margin-top: 0.65rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      padding: 0.7rem 0.8rem;
+    }
+    .candidate-detail { max-height: 300px; overflow: auto; }
+    .coach-output { max-height: 380px; overflow: auto; }
+    .kv-title {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin: 0.2rem 0 0.45rem;
+      font-weight: 700;
+    }
+    .mini-list { margin: 0; padding-left: 1rem; font-size: 0.86rem; color: var(--ink); }
+    .mini-list li { margin-bottom: 0.3rem; }
+    .coach-grid {
+      display: grid;
+      gap: 0.65rem;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 560px) {
+      .coach-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .coach-box {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #faf8f5;
+      padding: 0.55rem 0.65rem;
+    }
+
+    @media (min-width: 520px) {
+      .app-shell { padding-left: 1.5rem; padding-right: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="locale-bar" role="group" aria-labelledby="locale-aria-label">
+    <span class="sr-only" id="locale-aria-label">界面语言</span>
+    <div class="locale-track" id="localeTrack" data-locale="zh">
+      <span class="locale-thumb" aria-hidden="true"></span>
+      <button type="button" class="locale-opt" id="localeBtnZh" data-locale="zh" aria-pressed="true">中文</button>
+      <button type="button" class="locale-opt" id="localeBtnEn" data-locale="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+  <div class="app-shell" id="appShell" data-state="">
+    <header class="hero">
+      <span class="tag">Interview</span>
+      <h1 id="hero-title">AI 面试助手</h1>
+      <p id="hero-desc">上传简历、创建会话，按流程完成引导题与技术问答；结束后可查看结构化报告与人格量表。</p>
+      <ol class="steps" aria-label="流程">
+        <li><strong>1</strong> 创建会话</li>
+        <li><strong>2</strong> 开始面试</li>
+        <li><strong>3</strong> 逐题作答</li>
+        <li><strong>4</strong> 查看报告</li>
+      </ol>
+    </header>
+
+    <section class="card" aria-labelledby="setup-title">
+      <h2 class="card-label" id="setup-title">面试准备</h2>
+      <div class="field">
+        <label for="candidateName" id="lbl-candidate-name">候选人姓名</label>
+        <input type="text" id="candidateName" placeholder="例如：张三 / Alice Zhang" />
+      </div>
+      <div class="field">
+        <label for="candidateEmail" id="lbl-candidate-email">候选人邮箱</label>
+        <input type="text" id="candidateEmail" placeholder="candidate@example.com" />
+        <p class="hint" id="candidate-hint">姓名+邮箱用于归档同一候选人的多次面试记录。</p>
+      </div>
+      <div class="field">
+        <label class="toggle">
+          <input type="checkbox" id="reuseSnapshot" checked />
+          <span id="lbl-reuse-snapshot">优先复用该候选人的已有画像/简历解析（加快冷启动）</span>
+        </label>
+      </div>
+      <div class="field">
+        <label for="jd" id="lbl-jd">职位描述 JD</label>
+        <textarea id="jd" placeholder="可粘贴岗位描述；留空则使用服务端配置文件中的 JD。" rows="3"></textarea>
+        <p class="hint" id="jd-hint">选填。有内容时会覆盖默认配置。</p>
+      </div>
+      <div class="field">
+        <label for="resume" id="lbl-resume">简历 PDF</label>
+        <div class="resume-dropzone" id="resumeDropzone">
+          <input type="file" id="resume" class="resume-file-hidden" accept="application/pdf,.pdf" />
+          <label for="resume" class="resume-drop-surface">
+            <span class="resume-dropzone-content">
+              <svg class="resume-drop-icon" xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              <span class="resume-drop-lead" id="resumeDropLead">拖放简历 PDF 到此处</span>
+              <span class="resume-drop-sub" id="resumeDropSub">或点击选择文件（仅 PDF）</span>
+              <span class="resume-file-name" id="resumeFileName" hidden></span>
+            </span>
+          </label>
+        </div>
+      </div>
+      <div class="field">
+        <label class="toggle">
+          <input type="checkbox" id="personality" checked />
+          <span id="lbl-personality">技术面结束后进行人格评估（含动机、专长、目标、薪资等与报告版块对齐的补充题）</span>
+        </label>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="primary" id="btnCreate">创建会话</button>
+        <span class="session-pill" id="sid" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-label" id="lbl-interview-title">进行面试</h2>
+      <div class="btn-row">
+        <button type="button" class="primary" id="btnStart" disabled>开始面试</button>
+        <button type="button" id="btnPoll" disabled>刷新状态</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-label" id="lbl-current-question">当前题目</h2>
+      <div id="question" class="question-body is-empty" aria-live="polite">等待开始面试后，题目将显示在这里。</div>
+      <div class="btn-row" style="margin-top:0.75rem">
+        <button type="button" class="ghost" id="btnTts">朗读题目</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-label" id="lbl-your-answer">你的回答</h2>
+      <p class="hint" id="answer-hint" style="margin:0 0 0.5rem">可打字或使用麦克风录音：按约 <strong>2 秒 + 每 5 秒</strong> 上传<strong>从本轮开头到当前的整段</strong> WebM（续簇不能单段解码）；服务端返回<strong>整段转写</strong>并刷新到本框（不会自动发送）。需 SenseVoice 等 STT（联调可 <code>STT_BACKEND=fake</code>）。</p>
+      <div class="field" style="margin-bottom:0.65rem">
+        <textarea id="answer" placeholder="在此输入回答，完成后点击发送。" rows="5"></textarea>
+      </div>
+      <div class="btn-row voice-row">
+        <button type="button" id="btnRecStart" disabled>开始录音</button>
+        <button type="button" id="btnRecStop" disabled>停止并转写</button>
+        <span id="recHint" class="hint" aria-live="polite"></span>
+      </div>
+      <button type="button" class="primary" id="btnSend" disabled>发送回答</button>
+    </section>
+
+    <section class="card">
+      <h2 class="card-label" id="lbl-session-state">会话状态</h2>
+      <div class="state-row">
+        <span class="state-chip" id="state" aria-live="polite">—</span>
+      </div>
+      <p id="submitStatus"></p>
+      <div id="lastError" class="err" role="alert"></div>
+      <div class="notice">
+        <strong>冷启动</strong>若停在 <code>RESUME_PDF_PARSE</code>：正在解析 PDF 与简历结构化，大文件或模型较慢时可能需要约 30 秒～2 分钟；可再次点击「开始面试」重试。<br /><br />
+        <strong>第三道引导题</strong>（理想工作）提交后会<strong>同步</strong>合并画像、缺口检查并生成技术面试计划，通常需 <strong>1～3 分钟</strong>，请耐心等待响应。
+      </div>
+      <details class="log-details">
+        <summary>事件日志</summary>
+        <div id="log"></div>
+      </details>
+    </section>
+
+    <section class="card">
+      <h2 class="card-label" id="lbl-report-title">报告</h2>
+      <p class="hint" id="report-hint" style="margin:0 0 0.65rem">面试流程结束后可生成报告；格式化页面含结构化分项与人格量表。</p>
+      <div class="report-actions">
+        <a id="reportPageLink" href="#" target="_blank" rel="noopener">在新标签页打开格式化报告 →</a>
+      </div>
+      <pre id="report"></pre>
+    </section>
+
+    <section class="card">
+      <h2 class="card-label" id="lbl-candidates-title">候选人库</h2>
+      <div class="candidate-entry">
+        <div>
+          <p class="title" id="candidate-entry-title">在独立页面管理候选人</p>
+          <p class="desc" id="candidate-entry-desc">查看历史面试、评分变化，并生成学习/简历建议。</p>
+        </div>
+        <div class="btn-row" style="margin:0">
+          <a id="candidatePageLink" href="/static/candidates.html" style="text-decoration:none">
+            <button type="button" id="btnOpenCandidatePage">打开候选人库</button>
+          </a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

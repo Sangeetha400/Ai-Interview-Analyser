@@ -1,0 +1,24 @@
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+pydantic>=2.10.0
+pydantic-settings>=2.6.0
+python-multipart>=0.0.12
+httpx>=0.27.0
+websockets>=13.0
+pyyaml>=6.0.0
+# 可选：长音频在静音处切段（讯飞多路听写）。未安装时自动用固定 ~55s 窗口切分。
+# Windows 上 webrtcvad 需本机 C++ 编译环境（Microsoft C++ Build Tools），否则 pip 会失败：
+#   https://visualstudio.microsoft.com/visual-cpp-build-tools/
+# pip install webrtcvad
+pymupdf>=1.24.0
+json-repair>=0.25.0
+
+# optional STT: pip install faster-whisper
+# faster-whisper>=1.0.0
+
+# 可选 TTS：Kokoro-82M（仅当 TTS_BACKEND=kokoro）
+# pip install kokoro>=0.9.4 "misaki[zh]" soundfile torch
+# 中文需 espeak-ng；Windows：https://github.com/espeak-ng/espeak-ng/releases
+
+# dev
+pytest>=8.0.0

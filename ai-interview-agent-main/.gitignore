@@ -1,0 +1,61 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# Env & secrets
+.env
+.env.local
+*.pem
+
+# Local session data & uploads (never commit)
+data/sessions/*
+!data/sessions/.gitkeep
+data/candidates/*
+!data/candidates/.gitkeep
+
+# Resume uploads (if saved beside project)
+*.pdf
+
+# Testing / typing
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Kokoro：用 PyPI `pip install kokoro`（+ misaki[zh] 等），勿整仓 vendor（体积大、与 push 不稳）
+kokoro/

@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>面试报告</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=Literata:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --card: #fff;
+      --ink: #1a1a1a;
+      --muted: #5c5348;
+      --accent: #c45c26;
+      --line: #e2dcd3;
+      --good: #2d6a4f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "DM Sans", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 1.75rem 1.25rem 3rem; }
+    header {
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    h1 {
+      font-family: "Literata", Georgia, serif;
+      font-weight: 600;
+      font-size: 1.65rem;
+      margin: 0 0 0.35rem;
+      letter-spacing: -0.02em;
+    }
+    .sub { color: var(--muted); font-size: 0.9rem; }
+    .actions { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+    .actions a, .actions button {
+      font-family: inherit;
+      font-size: 0.875rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .actions button:hover, .actions a:hover { border-color: var(--accent); color: var(--accent); }
+    .summary {
+      font-family: "Literata", Georgia, serif;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 1.15rem 1.25rem;
+      margin-bottom: 2rem;
+      white-space: pre-wrap;
+    }
+    .summary h2 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin: 0 0 0.75rem; }
+    h2.sec {
+      font-family: "Literata", Georgia, serif;
+      font-size: 1.15rem;
+      margin: 2rem 0 1rem;
+      border-left: 3px solid var(--accent);
+      padding-left: 0.65rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 1.15rem 1.25rem 1.35rem;
+      margin-bottom: 1.25rem;
+    }
+    .card h3 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin: 0 0 1rem;
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    .metrics { display: grid; gap: 0.85rem; }
+    @media (min-width: 640px) {
+      .metrics { grid-template-columns: 1fr 1fr 1fr; }
+    }
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0.65rem 0.75rem;
+      background: #faf8f5;
+    }
+    .metric .name { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 0.35rem; }
+    .metric .score { font-weight: 700; font-size: 1.1rem; color: var(--accent); }
+    .metric .label { font-size: 0.8rem; color: var(--muted); margin: 0.2rem 0; }
+    .metric .why { font-size: 0.82rem; color: var(--ink); margin-top: 0.35rem; }
+    .tips { margin-top: 1rem; padding-top: 1rem; border-top: 1px dashed var(--line); }
+    .tips strong { font-size: 0.8rem; color: var(--good); display: block; margin-bottom: 0.5rem; }
+    .tips ul { margin: 0; padding-left: 1.15rem; font-size: 0.88rem; }
+    .tips li { margin-bottom: 0.4rem; }
+    .exp-block { margin-bottom: 1.5rem; }
+    .exp-block ul { margin: 0.35rem 0 0; padding-left: 1.15rem; font-size: 0.9rem; }
+    .pers-bars { margin-top: 0.25rem; }
+    .pers-legend-region { margin: 0 0 0.75rem; }
+    .pers-legend-heading {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 0.4rem;
+    }
+    .pers-legend {
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: var(--muted);
+      margin: 0 0 0.75rem;
+      padding: 0.55rem 0.65rem;
+      background: #f4f6f5;
+      border-radius: 8px;
+      border-left: 3px solid var(--accent);
+    }
+    .pers-legend strong { color: var(--ink); font-weight: 600; }
+    .pers-row { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+    .pers-bars > .pers-row:first-of-type { margin-top: 0; padding-top: 0; border-top: none; }
+    .pers-dim-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 0 0 0.4rem;
+      letter-spacing: 0.02em;
+    }
+    .pers-dim-en {
+      font-weight: 500;
+      color: var(--muted);
+      text-transform: none;
+      letter-spacing: 0;
+      font-size: 0.76rem;
+    }
+    .pers-labels-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem 1rem;
+      font-size: 0.86rem;
+      line-height: 1.35;
+    }
+    .pers-pole { color: var(--muted); font-weight: 500; max-width: 48%; }
+    .pers-pole-left { text-align: left; }
+    .pers-pole-right { text-align: right; }
+    .pers-pole.pers-active { font-weight: 700; color: var(--good); }
+    .pers-bar-block { margin-top: 0.55rem; }
+    .pers-track {
+      position: relative;
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #e8ebe9 0%, var(--line) 50%, #ebe6e0 100%);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.07);
+    }
+    /* 轴线中点：表示「两极之间」的几何中心，便于对照滑块偏左/偏右（不等于 medium 置信度） */
+    .pers-track::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: -2px;
+      bottom: -2px;
+      width: 1px;
+      margin-left: -0.5px;
+      background: rgba(26, 83, 92, 0.22);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .pers-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      border-radius: 999px;
+      max-width: 100%;
+      min-width: 0;
+      background: linear-gradient(90deg, rgba(45, 106, 79, 0.55), rgba(45, 106, 79, 0.22));
+      pointer-events: none;
+      z-index: 0;
+    }
+    .pers-thumb {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 18px;
+      height: 18px;
+      margin-top: -9px;
+      margin-left: -9px;
+      border-radius: 50%;
+      background: var(--card);
+      border: 3px solid var(--good);
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.15);
+      z-index: 1;
+      pointer-events: none;
+    }
+    details.pers-more { margin-top: 0.45rem; font-size: 0.85rem; }
+    details.pers-more summary { cursor: pointer; color: var(--accent); }
+    .pers-rationale { margin-top: 0.5rem; color: var(--muted); line-height: 1.55; }
+    .pers-conf { margin-top: 0.35rem; font-size: 0.8rem; color: var(--muted); }
+    .err { color: #9b2335; padding: 1rem; background: #fdeef0; border-radius: 8px; }
+    /* 六段式：纯文本保留换行；JSON / 嵌套结构用 dl / 列表 */
+    .report-body.fuku-text {
+      font-family: "Literata", Georgia, serif;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+    .report-body--plain.fuku-text {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .fuku-collapsed {
+      display: grid;
+      gap: 0.5rem;
+    }
+    .fuku-preview {
+      font-family: "Literata", Georgia, serif;
+      font-size: 0.94rem;
+      line-height: 1.62;
+      color: var(--ink);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .fuku-toggle {
+      justify-self: start;
+      border: 1px solid var(--line);
+      background: #faf8f5;
+      color: var(--accent);
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.3rem 0.7rem;
+      cursor: pointer;
+    }
+    .fuku-toggle:hover { border-color: var(--accent); }
+    .fuku-struct {
+      font-family: "DM Sans", system-ui, sans-serif;
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+    .fuku-dl {
+      margin: 0;
+      display: grid;
+      grid-template-columns: minmax(6.5rem, 32%) 1fr;
+      gap: 0.35rem 0.85rem;
+      align-items: start;
+    }
+    .fuku-dl dt {
+      margin: 0;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: capitalize;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+    }
+    .fuku-dl dd {
+      margin: 0;
+      color: var(--ink);
+    }
+    .fuku-dl dd .fuku-dl {
+      margin-top: 0.35rem;
+      grid-template-columns: minmax(5rem, 30%) 1fr;
+    }
+    .fuku-ul {
+      margin: 0.2rem 0 0;
+      padding-left: 1.15rem;
+    }
+    .fuku-ul li { margin-bottom: 0.35rem; }
+    .fuku-obj-list { display: flex; flex-direction: column; gap: 0.5rem; }
+    .fuku-sub-block {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0.55rem 0.65rem 0.6rem 0.75rem;
+      background: #faf8f5;
+      position: relative;
+      padding-left: 2.25rem;
+    }
+    .fuku-idx {
+      position: absolute;
+      left: 0.55rem;
+      top: 0.5rem;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--accent);
+      min-width: 1.25rem;
+    }
+    .fuku-str { white-space: pre-wrap; word-break: break-word; }
+    .fuku-field-wrap { margin: 0; }
+    .fuku-prefix {
+      margin: 0 0 0.65rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .pers-missing-note {
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: var(--muted);
+      margin: 0 0 0.65rem;
+      padding: 0.55rem 0.65rem;
+      background: #faf6f0;
+      border-radius: 8px;
+      border-left: 3px solid var(--accent);
+    }
+    details.raw { margin-top: 2rem; font-size: 0.75rem; color: var(--muted); }
+    details.raw pre { overflow: auto; max-height: 240px; background: #eee; padding: 0.75rem; border-radius: 6px; }
+    @media print {
+      .actions { display: none; }
+      body { background: #fff; }
+      .card, .summary { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>AI 面试报告</h1>
+      <p class="sub" id="meta"></p>
+      <div class="actions">
+        <a href="/">← 返回面试</a>
+        <button type="button" id="btnPrint">打印 / PDF</button>
+      </div>
+    </header>
+    <main id="main"></main>
+  </div>
+  <script src="/static/report.js"></script>
+</body>
+</html>
